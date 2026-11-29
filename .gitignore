@@ -1,0 +1,36 @@
+# Secrets and local config
+.envrc
+.env
+.env.*
+!.envrc.example
+!.env.example
+.direnv/
+
+# Go build and test output
+bin/
+tmp/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Go workspace (local only)
+go.work
+go.work.sum
+
+# Web (apps/web)
+node_modules/
+dist/
+build/
+.next/
+*.log
+
+# Agent tooling (skills-lock.json stays tracked)
+.agents/
+.codegraph/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
