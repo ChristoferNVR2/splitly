@@ -49,7 +49,12 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 
 Project: https://github.com/users/ChristoferNVR2/projects/1 (owner `ChristoferNVR2`, number `1`).
 
-After creating an issue, add it to the board:
+The board appears to add new issues automatically. After creating issues, check that they are there:
+`gh project item-list 1 --owner ChristoferNVR2`
+
+Only if one is missing, add it:
 `gh project item-add 1 --owner ChristoferNVR2 --url <issue-url>`
+
+A `Content already exists in this project` error means it is already on the board; carry on.
 
 Leave Status, Priority, Size, Estimate and dates to the maintainer unless asked.
