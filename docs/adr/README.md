@@ -13,3 +13,4 @@ Open questions that are not yet decided live in [../DECISIONS.md](../DECISIONS.m
 | 0005 | Composite foreign keys for group consistency |
 | 0006 | pgx first, sqlc later |
 | 0007 | Payer and participants are independent roles |
+| 0008 | Protect shared branches with rulesets |
