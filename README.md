@@ -53,6 +53,16 @@ go mod tidy && git diff --exit-code go.mod go.sum   # go.mod and go.sum are tidy
 go test -race ./...
 ```
 
+## Branching
+
+```text
+feature → dev → test → prod
+```
+
+- `dev` is the default branch. Open feature pull requests against `dev`; they are squash-merged.
+- Promote with pull requests `dev` → `test` and `test` → `prod`, using merge commits.
+- `dev`, `test` and `prod` accept changes only through a pull request that passes the `check` CI job. See [ADR 0008](docs/adr/0008-shared-branch-protection.md).
+
 ## Stack
 
 Go, Chi, PostgreSQL (pgx, sqlc later), JWT, Docker Compose, OpenAPI, Zap, GitHub Actions.
