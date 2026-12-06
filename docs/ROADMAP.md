@@ -11,7 +11,7 @@
 7. Automated tests
 8. API docs (OpenAPI)
 9. Docker Compose
-10. CI
+10. CI (checks run on every pull request from Milestone 1; the full pipeline stays in Milestone 8)
 
 ## Out of scope (v1)
 
@@ -31,7 +31,7 @@ Each milestone should leave the project working.
 | 5 | Balance engine | Derived balances, rounding, edge cases |
 | 6 | Settlement engine | Lifecycle, history, debt simplification, consistency |
 | 7 | Advanced backend | Redis, caching, rate limiting, concurrency, idempotency, background jobs |
-| 8 | Production readiness | CI, integration tests, Swagger, observability, deployment, security review |
+| 8 | Production readiness | Full CI pipeline (image builds, deploys; basic checks start in Milestone 1), integration tests, Swagger, observability, deployment, security review |
 
 Financial logic comes first; infrastructure is introduced only when it solves an identified problem.
 

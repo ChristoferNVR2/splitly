@@ -41,6 +41,18 @@ curl localhost:8080/v1/health
 # {"data":{"status":"ok","env":"development","version":"0.0.1"}}
 ```
 
+## Checks
+
+CI runs these on every pull request to `dev`, `test` and `prod`, and on every push to them. Run the same checks locally from `apps/api`:
+
+```sh
+cd apps/api
+test -z "$(gofmt -l .)"   # formatting: prints nothing when clean
+go vet ./...
+go mod tidy && git diff --exit-code go.mod go.sum   # go.mod and go.sum are tidy
+go test -race ./...
+```
+
 ## Stack
 
 Go, Chi, PostgreSQL (pgx, sqlc later), JWT, Docker Compose, OpenAPI, Zap, GitHub Actions.
