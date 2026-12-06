@@ -22,12 +22,12 @@ func TestHealth(t *testing.T) {
 		config: config{
 			addr:    ":8080",
 			env:     "test",
-			version: "0.0.1",
+			version: "test-version",
 		},
 		logger: zap.NewNop().Sugar(),
 	}
 
-	req := httptest.NewRequest("GET", "/v1/health", nil)
+	req := httptest.NewRequest(http.MethodGet, "/v1/health", nil)
 	rr := httptest.NewRecorder()
 
 	handler := app.mount()
@@ -38,19 +38,14 @@ func TestHealth(t *testing.T) {
 	}
 
 	t.Logf("response body: %s", rr.Body.String())
-	var response responseBody
-	err := json.NewDecoder(rr.Body).Decode(&response)
-	if err != nil {
+	var body struct {
+		Data healthCheckResponse `json:"data"`
+	}
+	if err := json.NewDecoder(rr.Body).Decode(&body); err != nil {
 		t.Fatalf("failed to decode response: %v", err)
 	}
-
-	if response.Data.Status != "ok" {
-		t.Errorf("expected status 'ok', got '%s'", response.Data.Status)
-	}
-	if response.Data.Env != "test" {
-		t.Errorf("expected env 'test', got '%s'", response.Data.Env)
-	}
-	if response.Data.Version != "0.0.1" {
-		t.Errorf("expected version '0.0.1', got '%s'", response.Data.Version)
+	want := healthCheckResponse{Status: "ok", Env: "test", Version: "test-version"}
+	if body.Data != want {
+		t.Errorf("got %+v, want %+v", body.Data, want)
 	}
 }

@@ -1,6 +1,7 @@
 package env
 
 import (
+	"fmt"
 	"os"
 	"strconv"
 )
@@ -14,16 +15,16 @@ func GetString(key, fallback string) string {
 	return val
 }
 
-func GetInt(key string, fallback int) int {
+func GetInt(key string, fallback int) (int, error) {
 	val, ok := os.LookupEnv(key)
 	if !ok {
-		return fallback
+		return fallback, nil
 	}
 
 	valAsInt, err := strconv.Atoi(val)
 	if err != nil {
-		return fallback
+		return 0, fmt.Errorf("%s: %q is not an integer", key, val)
 	}
 
-	return valAsInt
+	return valAsInt, nil
 }

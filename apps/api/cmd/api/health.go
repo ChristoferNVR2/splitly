@@ -14,15 +14,10 @@ func (app *application) healthCheckHandler(w http.ResponseWriter, r *http.Reques
 	data := healthCheckResponse{
 		Status:  "ok",
 		Env:     app.config.env,
-		Version: version,
+		Version: app.config.version,
 	}
 
-	if err := Validate.Struct(data); err != nil {
-		app.badRequestResponse(w, r, err)
-		return
-	}
-
-	if err := app.jsonResponse(w, http.StatusOK, data); err != nil {
+	if err := jsonResponse(w, http.StatusOK, data); err != nil {
 		app.internalServerError(w, r, err)
 		return
 	}

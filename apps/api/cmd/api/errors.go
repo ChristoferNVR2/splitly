@@ -11,23 +11,15 @@ func (app *application) internalServerError(w http.ResponseWriter, r *http.Reque
 		"error", err,
 	)
 
-	if writeErr := writeJSONError(w, http.StatusInternalServerError, "the server encountered a problem"); writeErr != nil {
-		app.logger.Errorw("failed to write error response",
-			"method", r.Method,
-			"path", r.URL.Path,
-			"error", writeErr,
-		)
-	}
+	app.writeErrorResponse(w, r, http.StatusInternalServerError, "the server encountered a problem")
 }
 
 func (app *application) badRequestResponse(w http.ResponseWriter, r *http.Request, err error) {
-	app.logger.Warnw("bad request error", "method", r.Method, "path", r.URL.Path, "error", err)
+	app.logger.Warnw("bad request error",
+		"method", r.Method,
+		"path", r.URL.Path,
+		"error", err,
+	)
 
-	if writeErr := writeJSONError(w, http.StatusBadRequest, err.Error()); writeErr != nil {
-		app.logger.Errorw("failed to write error response",
-			"method", r.Method,
-			"path", r.URL.Path,
-			"error", writeErr,
-		)
-	}
+	app.writeErrorResponse(w, r, http.StatusBadRequest, err.Error())
 }

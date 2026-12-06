@@ -16,24 +16,22 @@ import (
 
 type application struct {
 	config config
-	//store  store.Storage
 	logger *zap.SugaredLogger
 }
 
 type config struct {
 	addr    string
-	db      dbConfig
 	env     string
 	version string
-	apiURL  string
 }
 
-type dbConfig struct {
-	addr         string
-	maxOpenConns int
-	maxIdleConns int
-	maxIdleTime  string
-}
+const (
+	handlerTimeout  = 30 * time.Second
+	writeTimeout    = handlerTimeout + 5*time.Second // must outlast the handler
+	readTimeout     = 15 * time.Second
+	idleTimeout     = time.Minute
+	shutdownTimeout = 30 * time.Second
+)
 
 func (app *application) mount() http.Handler {
 	r := chi.NewRouter()
@@ -42,7 +40,7 @@ func (app *application) mount() http.Handler {
 	r.Use(middleware.ClientIPFromRemoteAddr)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
-	r.Use(middleware.Timeout(30 * time.Second))
+	r.Use(middleware.Timeout(handlerTimeout))
 
 	r.Route("/v1", func(r chi.Router) {
 		r.Get("/health", app.healthCheckHandler)
@@ -51,15 +49,13 @@ func (app *application) mount() http.Handler {
 	return r
 }
 
-const shutdownTimeout = 30 * time.Second
-
 func (app *application) run(mux http.Handler) error {
 	srv := &http.Server{
 		Addr:         app.config.addr,
 		Handler:      mux,
-		WriteTimeout: time.Second * 35,
-		ReadTimeout:  time.Second * 15,
-		IdleTimeout:  time.Minute,
+		WriteTimeout: writeTimeout,
+		ReadTimeout:  readTimeout,
+		IdleTimeout:  idleTimeout,
 	}
 
 	signalCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
