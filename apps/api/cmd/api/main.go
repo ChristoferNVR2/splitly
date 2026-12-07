@@ -1,18 +1,21 @@
 package main
 
 import (
-	"github.com/ChristoferNVR2/splitly/apps/api/internal/env"
+	"fmt"
+	"os"
+
 	"go.uber.org/zap"
 )
 
 var version = "0.0.1"
 
 func main() {
-	cfg := config{
-		addr:    env.GetString("ADDR", ":8080"),
-		env:     env.GetString("ENV", "development"),
-		version: version,
+	cfg, err := loadConfig()
+	if err != nil {
+		_, _ = fmt.Fprintf(os.Stderr, "invalid configuration:\n%v\n", err)
+		os.Exit(1)
 	}
+
 	logger := zap.Must(zap.NewProduction()).Sugar()
 
 	app := &application{

@@ -7,12 +7,20 @@ import (
 )
 
 func GetString(key, fallback string) string {
-	val, ok := os.LookupEnv(key)
-	if !ok {
-		return fallback
+	if val := os.Getenv(key); val != "" {
+		return val
 	}
 
-	return val
+	return fallback
+}
+
+func GetRequired(key string) (string, error) {
+	v := os.Getenv(key)
+	if v == "" {
+		return "", fmt.Errorf("%s is required", key)
+	}
+
+	return v, nil
 }
 
 func GetInt(key string, fallback int) (int, error) {
