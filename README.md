@@ -84,7 +84,7 @@ go test -race ./...
 feature → dev → test → prod
 ```
 
-- `dev` is the default branch. Open feature pull requests against `dev`; they are squash-merged.
+- `dev` is the default branch. Open feature pull requests against `dev`; they are merged with a merge commit, so each commit stays in the history. `git log --first-parent` shows one line per pull request.
 - Promote with pull requests `dev` → `test` and `test` → `prod`, using merge commits.
 - `dev`, `test` and `prod` accept changes only through a pull request that passes the `check` CI job. See [ADR 0008](docs/adr/0008-shared-branch-protection.md).
 
