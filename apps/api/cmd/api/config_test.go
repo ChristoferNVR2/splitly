@@ -6,49 +6,48 @@ import (
 )
 
 const (
-	validDBAddr = "postgres://user:s3cretpw@localhost:5432/splitly?sslmode=disable"
-	secret      = "s3cretpw"
+	validDBURL = "postgres://user:s3cretpw@localhost:5432/splitly?sslmode=disable"
+	secret     = "s3cretpw"
 )
 
 func TestLoadConfig(t *testing.T) {
+	// defaultsWith returns the expected config when only DB_URL is set.
+	defaultsWith := func(dbURL string) config {
+		return config{
+			addr:    ":8080",
+			env:     "development",
+			version: version,
+			db:      dbConfig{url: dbURL},
+		}
+	}
+
+	overridden := defaultsWith(validDBURL)
+	overridden.addr = ":9090"
+	overridden.env = "production"
+
 	tests := []struct {
 		name string
 		env  map[string]string
 		want config
 	}{
 		{
-			name: "defaults plus valid DB_ADDR",
-			env:  map[string]string{"DB_ADDR": validDBAddr},
-			want: config{
-				addr:    ":8080",
-				env:     "development",
-				version: version,
-				db:      dbConfig{addr: validDBAddr},
-			},
+			name: "defaults plus valid DB_URL",
+			env:  map[string]string{"DB_URL": validDBURL},
+			want: defaultsWith(validDBURL),
 		},
 		{
 			name: "override ADDR and ENV",
 			env: map[string]string{
-				"ADDR":    ":9090",
-				"ENV":     "production",
-				"DB_ADDR": validDBAddr,
+				"ADDR":   ":9090",
+				"ENV":    "production",
+				"DB_URL": validDBURL,
 			},
-			want: config{
-				addr:    ":9090",
-				env:     "production",
-				version: version,
-				db:      dbConfig{addr: validDBAddr},
-			},
+			want: overridden,
 		},
 		{
 			name: "postgresql scheme is accepted",
-			env:  map[string]string{"DB_ADDR": "postgresql://user:pw@db:5432/splitly"},
-			want: config{
-				addr:    ":8080",
-				env:     "development",
-				version: version,
-				db:      dbConfig{addr: "postgresql://user:pw@db:5432/splitly"},
-			},
+			env:  map[string]string{"DB_URL": "postgresql://user:pw@db:5432/splitly"},
+			want: defaultsWith("postgresql://user:pw@db:5432/splitly"),
 		},
 	}
 
@@ -77,56 +76,62 @@ func TestLoadConfigErrors(t *testing.T) {
 		excludes []string
 	}{
 		{
-			name:     "missing DB_ADDR",
+			name:     "missing DB_URL",
 			env:      map[string]string{},
-			contains: []string{"DB_ADDR is required"},
-			excludes: []string{"invalid DB_ADDR"},
+			contains: []string{"DB_URL is required"},
+			excludes: []string{"invalid DB_URL"},
 		},
 		{
 			name:     "ADDR without port",
-			env:      map[string]string{"ADDR": "invalid-addr", "DB_ADDR": validDBAddr},
+			env:      map[string]string{"ADDR": "invalid-addr", "DB_URL": validDBURL},
 			contains: []string{"ADDR", "invalid-addr"},
-			excludes: []string{"DB_ADDR", secret},
+			excludes: []string{"DB_URL", secret},
 		},
 		{
 			name:     "ADDR port out of range",
-			env:      map[string]string{"ADDR": ":99999", "DB_ADDR": validDBAddr},
+			env:      map[string]string{"ADDR": ":99999", "DB_URL": validDBURL},
 			contains: []string{"ADDR", "port must be between 1 and 65535"},
 			excludes: []string{secret},
 		},
 		{
-			name:     "DB_ADDR is not a URL",
-			env:      map[string]string{"DB_ADDR": "invalid-db-addr"},
-			contains: []string{"invalid DB_ADDR"},
-		},
-		{
-			name:     "DB_ADDR with wrong scheme never echoes the password",
-			env:      map[string]string{"DB_ADDR": "mysql://user:" + secret + "@localhost:3306/splitly"},
-			contains: []string{"invalid DB_ADDR"},
+			name:     "unknown ENV",
+			env:      map[string]string{"ENV": "staging", "DB_URL": validDBURL},
+			contains: []string{"invalid ENV", "staging"},
 			excludes: []string{secret},
 		},
 		{
-			name:     "unparsable DB_ADDR never echoes the password",
-			env:      map[string]string{"DB_ADDR": "postgres://user:" + secret + "@local host:5432/splitly"},
-			contains: []string{"invalid DB_ADDR"},
+			name:     "DB_URL is not a URL",
+			env:      map[string]string{"DB_URL": "invalid-db-url"},
+			contains: []string{"invalid DB_URL"},
+		},
+		{
+			name:     "DB_URL with wrong scheme never echoes the password",
+			env:      map[string]string{"DB_URL": "mysql://user:" + secret + "@localhost:3306/splitly"},
+			contains: []string{"invalid DB_URL"},
 			excludes: []string{secret},
 		},
 		{
-			name:     "DB_ADDR without host",
-			env:      map[string]string{"DB_ADDR": "postgres://user:" + secret + "@:5432/splitly"},
+			name:     "unparsable DB_URL never echoes the password",
+			env:      map[string]string{"DB_URL": "postgres://user:" + secret + "@local host:5432/splitly"},
+			contains: []string{"invalid DB_URL"},
+			excludes: []string{secret},
+		},
+		{
+			name:     "DB_URL without host",
+			env:      map[string]string{"DB_URL": "postgres://user:" + secret + "@:5432/splitly"},
 			contains: []string{"missing database host"},
 			excludes: []string{secret},
 		},
 		{
-			name:     "DB_ADDR port out of range",
-			env:      map[string]string{"DB_ADDR": "postgres://user:" + secret + "@localhost:99999/splitly"},
-			contains: []string{"DB_ADDR", "port must be between 1 and 65535"},
+			name:     "DB_URL port out of range",
+			env:      map[string]string{"DB_URL": "postgres://user:" + secret + "@localhost:99999/splitly"},
+			contains: []string{"DB_URL", "port must be between 1 and 65535"},
 			excludes: []string{secret},
 		},
 		{
 			name:     "several problems are reported together",
 			env:      map[string]string{"ADDR": "invalid-addr"},
-			contains: []string{"invalid ADDR", "DB_ADDR is required"},
+			contains: []string{"invalid ADDR", "DB_URL is required"},
 		},
 	}
 
@@ -161,7 +166,7 @@ func TestLoadConfigErrors(t *testing.T) {
 // map are set to empty, which loadConfig treats as unset.
 func setEnv(t *testing.T, vars map[string]string) {
 	t.Helper()
-	for _, key := range []string{"ADDR", "ENV", "DB_ADDR"} {
+	for _, key := range []string{"ADDR", "ENV", "DB_URL"} {
 		t.Setenv(key, vars[key])
 	}
 }

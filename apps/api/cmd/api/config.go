@@ -18,7 +18,7 @@ type config struct {
 }
 
 type dbConfig struct {
-	addr string
+	url string
 }
 
 func loadConfig() (config, error) {
@@ -29,10 +29,15 @@ func loadConfig() (config, error) {
 		errs = append(errs, err)
 	}
 
-	dbAddr, err := env.GetRequired("DB_ADDR")
+	envName := env.GetString("ENV", "development")
+	if err := validateEnv(envName); err != nil {
+		errs = append(errs, err)
+	}
+
+	dbURL, err := env.GetRequired("DB_URL")
 	if err != nil {
 		errs = append(errs, err)
-	} else if err := validateDatabaseURL(dbAddr); err != nil {
+	} else if err := validateDatabaseURL(dbURL); err != nil {
 		errs = append(errs, err)
 	}
 
@@ -42,10 +47,10 @@ func loadConfig() (config, error) {
 
 	cfg := config{
 		addr:    addr,
-		env:     env.GetString("ENV", "development"),
+		env:     envName,
 		version: version,
 		db: dbConfig{
-			addr: dbAddr,
+			url: dbURL,
 		},
 	}
 
@@ -66,22 +71,31 @@ func validateAddr(addr string) error {
 	return nil
 }
 
+func validateEnv(name string) error {
+	switch name {
+	case "development", "test", "production":
+		return nil
+	default:
+		return fmt.Errorf("invalid ENV %q: must be development, test or production", name)
+	}
+}
+
 func validateDatabaseURL(raw string) error {
 	u, err := url.Parse(raw)
 	if err != nil {
-		return fmt.Errorf("invalid DB_ADDR: not a valid URL")
+		return errors.New("invalid DB_URL: not a valid URL")
 	}
 	if u.Scheme != "postgres" && u.Scheme != "postgresql" {
-		return fmt.Errorf("invalid DB_ADDR: expected postgres:// or postgresql:// URL")
+		return errors.New("invalid DB_URL: expected postgres:// or postgresql:// URL")
 	}
 	if u.Hostname() == "" {
-		return fmt.Errorf("invalid DB_ADDR: missing database host")
+		return errors.New("invalid DB_URL: missing database host")
 	}
 
 	if port := u.Port(); port != "" {
 		n, err := strconv.Atoi(port)
 		if err != nil || n < 1 || n > 65535 {
-			return fmt.Errorf("invalid DB_ADDR: port must be between 1 and 65535")
+			return errors.New("invalid DB_URL: port must be between 1 and 65535")
 		}
 	}
 

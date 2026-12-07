@@ -24,8 +24,8 @@ func GetRequired(key string) (string, error) {
 }
 
 func GetInt(key string, fallback int) (int, error) {
-	val, ok := os.LookupEnv(key)
-	if !ok {
+	val := os.Getenv(key)
+	if val == "" {
 		return fallback, nil
 	}
 
