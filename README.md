@@ -12,6 +12,31 @@ Splitly is a Go backend API for shared expenses. Groups of people (trips, roomma
 - [GLOSSARY.md](GLOSSARY.md) — the project's vocabulary
 - [CLAUDE.md](CLAUDE.md) — instructions for AI coding agents
 
+## Configuration
+
+The API reads its settings from environment variables. Set them up once:
+
+```sh
+cp .env.example .env          # then set your own database password
+cp .envrc.example .envrc      # optional: direnv loads .env for you
+direnv allow
+```
+
+`.env` and `.envrc` are git-ignored; only the `.example` files are committed. `docker compose` reads `.env` by itself. Without direnv, export the variables in your shell instead (for example `set -a; source .env; set +a`).
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `ADDR` | no | `:8080` | HTTP listen address, as `host:port`. The port must be 1–65535. |
+| `ENV` | no | `development` | Must be `development`, `test` or `production`. Reported by `/v1/health`. |
+| `DB_URL` | yes | none | PostgreSQL URL, `postgres://user:password@host:5432/dbname?sslmode=disable`. For the local database the user is `admin` and the name is `splitly`. |
+| `POSTGRES_PASSWORD` | for Compose | none | Password of the local database. Read by `compose.yaml`, not by the API. Must match the one in `DB_URL`. |
+
+If a required variable is missing or any value is invalid, the API prints every problem to stderr, naming each variable, and exits with code 1. Error messages never include the value of `DB_URL`, because it contains the password.
+
+Postgres applies `POSTGRES_PASSWORD` only when it first creates the data volume. To change it later, run `ALTER USER admin PASSWORD '...'` in the database, or delete the data with `docker compose down -v`.
+
+Keep values in `.env` simple: no spaces, quotes, `$` or `#`.
+
 ## Run it
 
 Start Postgres from the repo root:
@@ -20,7 +45,7 @@ Start Postgres from the repo root:
 docker compose up -d
 ```
 
-Then run the API with Go:
+Then run the API with Go (the variables from [Configuration](#configuration) must be set):
 
 ```sh
 cd apps/api
@@ -34,7 +59,7 @@ cd apps/api
 air
 ```
 
-The API listens on `:8080` (override with `ADDR`) and so far only serves a health check:
+The API listens on `ADDR` (`:8080` by default) and so far only serves a health check:
 
 ```sh
 curl localhost:8080/v1/health

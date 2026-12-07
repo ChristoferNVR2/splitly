@@ -1,0 +1,3 @@
+# Copy to .envrc (git-ignored), then run: direnv allow
+# Loads variables from .env whenever you enter this directory.
+dotenv

@@ -19,12 +19,6 @@ type application struct {
 	logger *zap.SugaredLogger
 }
 
-type config struct {
-	addr    string
-	env     string
-	version string
-}
-
 const (
 	handlerTimeout  = 30 * time.Second
 	writeTimeout    = handlerTimeout + 5*time.Second // must outlast the handler
