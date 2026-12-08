@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -32,7 +33,7 @@ func (app *application) mount() http.Handler {
 
 	r.Use(middleware.RequestID)
 	r.Use(middleware.ClientIPFromRemoteAddr)
-	r.Use(middleware.Logger)
+	r.Use(app.requestLogger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(handlerTimeout))
 
@@ -55,11 +56,17 @@ func (app *application) run(mux http.Handler) error {
 	signalCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	listener, err := net.Listen("tcp", srv.Addr)
+	if err != nil {
+		return err
+	}
+
+	app.logger.Infow("server has started", "addr", app.config.addr, "env", app.config.env)
+
 	serverErrors := make(chan error, 1)
 
 	go func() {
-		app.logger.Infow("server has started", "addr", app.config.addr, "env", app.config.env)
-		serverErrors <- srv.ListenAndServe()
+		serverErrors <- srv.Serve(listener)
 	}()
 
 	select {

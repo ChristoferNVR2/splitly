@@ -34,7 +34,7 @@ func TestHealth(t *testing.T) {
 	handler.ServeHTTP(rr, req)
 
 	if rr.Code != http.StatusOK {
-		t.Errorf("expected status code 200, got %d", rr.Code)
+		t.Errorf("status = %d, want 200", rr.Code)
 	}
 
 	t.Logf("response body: %s", rr.Body.String())
