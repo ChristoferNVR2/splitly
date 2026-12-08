@@ -16,7 +16,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	logger := zap.Must(zap.NewProduction()).Sugar()
+	logCfg := zap.NewProductionConfig()
+	logCfg.Sampling = nil // sampling would drop request lines under load
+	logger := zap.Must(logCfg.Build()).Sugar()
 
 	app := &application{
 		config: cfg,
