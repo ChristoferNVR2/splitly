@@ -32,7 +32,6 @@ func (app *application) mount() http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
-	r.Use(middleware.ClientIPFromRemoteAddr)
 	r.Use(app.requestLogger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(handlerTimeout))

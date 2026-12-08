@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/go-chi/chi/v5/middleware"
 )
 
 func writeJSON(w http.ResponseWriter, status int, data any) error {
@@ -36,6 +38,7 @@ func (app *application) writeErrorResponse(
 ) {
 	if err := writeJSONError(w, status, message); err != nil {
 		app.logger.Errorw("failed to write error response",
+			"request_id", middleware.GetReqID(r.Context()),
 			"method", r.Method,
 			"path", r.URL.Path,
 			"error", err,
