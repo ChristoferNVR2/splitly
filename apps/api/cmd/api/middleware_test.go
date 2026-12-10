@@ -19,18 +19,27 @@ func newObservedApp() (*application, *observer.ObservedLogs) {
 func TestRequestLoggerRoutedRequests(t *testing.T) {
 	tests := []struct {
 		name       string
+		method     string
 		path       string
 		wantStatus int64
 	}{
 		{
 			name:       "logs one complete line",
+			method:     http.MethodGet,
 			path:       "/v1/health",
 			wantStatus: http.StatusOK,
 		},
 		{
 			name:       "logs the real status",
+			method:     http.MethodGet,
 			path:       "/nope",
 			wantStatus: http.StatusNotFound,
+		},
+		{
+			name:       "logs a method not allowed",
+			method:     http.MethodPost,
+			path:       "/v1/health",
+			wantStatus: http.StatusMethodNotAllowed,
 		},
 	}
 
@@ -43,7 +52,7 @@ func TestRequestLoggerRoutedRequests(t *testing.T) {
 			}
 			handler := app.mount()
 
-			req := httptest.NewRequest(http.MethodGet, tt.path, nil)
+			req := httptest.NewRequest(tt.method, tt.path, nil)
 			rr := httptest.NewRecorder()
 			handler.ServeHTTP(rr, req)
 
@@ -62,8 +71,8 @@ func TestRequestLoggerRoutedRequests(t *testing.T) {
 			if id, _ := entry.ContextMap()["request_id"].(string); id == "" {
 				t.Error("request_id is empty, want a value")
 			}
-			if entry.ContextMap()["method"] != http.MethodGet {
-				t.Errorf("method = %v, want %s", entry.ContextMap()["method"], http.MethodGet)
+			if entry.ContextMap()["method"] != tt.method {
+				t.Errorf("method = %v, want %s", entry.ContextMap()["method"], tt.method)
 			}
 			if entry.ContextMap()["path"] != tt.path {
 				t.Errorf("path = %v, want %s", entry.ContextMap()["path"], tt.path)
