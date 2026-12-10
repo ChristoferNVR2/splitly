@@ -28,13 +28,16 @@ const (
 	shutdownTimeout = 30 * time.Second
 )
 
-func (app *application) mount() http.Handler {
+func (app *application) mount() *chi.Mux {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
 	r.Use(app.requestLogger)
-	r.Use(middleware.Recoverer)
+	r.Use(app.recoverer)
 	r.Use(middleware.Timeout(handlerTimeout))
+
+	r.NotFound(app.notFoundResponse)
+	r.MethodNotAllowed(app.methodNotAllowedResponse)
 
 	r.Route("/v1", func(r chi.Router) {
 		r.Get("/health", app.healthCheckHandler)
