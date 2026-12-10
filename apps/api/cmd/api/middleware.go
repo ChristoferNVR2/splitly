@@ -36,18 +36,18 @@ func (app *application) recoverer(next http.Handler) http.Handler {
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 
 		defer func() {
-			rvr := recover()
-			if rvr == nil {
+			recovered := recover()
+			if recovered == nil {
 				return
 			}
-			if rvr == http.ErrAbortHandler {
-				panic(rvr)
+			if recovered == http.ErrAbortHandler {
+				panic(recovered)
 			}
 			app.logger.Errorw("panic recovered",
 				"request_id", middleware.GetReqID(r.Context()),
 				"method", r.Method,
 				"path", r.URL.Path,
-				"panic", describePanic(rvr),
+				"panic", describePanic(recovered),
 			)
 			if ww.Status() != 0 {
 				panic(http.ErrAbortHandler)
@@ -59,6 +59,10 @@ func (app *application) recoverer(next http.Handler) http.Handler {
 	})
 }
 
+// describePanic returns what is safe to log about a recovered panic value.
+// Runtime errors (nil map, index out of range, ...) carry only types and
+// numbers, so their message is kept. Any other value may hold request data or
+// secrets, so only its type is logged.
 func describePanic(v any) string {
 	if err, ok := v.(runtime.Error); ok {
 		return err.Error()
