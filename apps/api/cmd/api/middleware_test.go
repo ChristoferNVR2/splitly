@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -100,7 +102,7 @@ func TestRequestLoggerUnroutedRequests(t *testing.T) {
 				panic("test panic")
 			}),
 			wrap: func(app *application, handler http.Handler) http.Handler {
-				return app.requestLogger(middleware.Recoverer(handler))
+				return app.requestLogger(app.recoverer(handler))
 			},
 			wantStatus: http.StatusInternalServerError,
 		},
@@ -148,5 +150,47 @@ func TestRequestLoggerDoesNotLogSecrets(t *testing.T) {
 		if strings.Contains(line, "s3cret") {
 			t.Errorf("secret leaked into log: %s", line)
 		}
+	}
+}
+
+func TestInternalServerErrorLogsErrorButDoesNotExposeIt(t *testing.T) {
+	const secret = "s3cret"
+
+	app, logs := newObservedApp()
+	handler := middleware.RequestID(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		app.internalServerError(w, r, errors.New(secret))
+	}))
+
+	req := httptest.NewRequest(http.MethodGet, "/test", nil)
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusInternalServerError {
+		t.Fatalf("status = %d, want %d", rr.Code, http.StatusInternalServerError)
+	}
+	if strings.Contains(rr.Body.String(), secret) {
+		t.Errorf("response exposed internal error: %s", rr.Body.String())
+	}
+
+	var body struct {
+		Error string `json:"error"`
+	}
+	if err := json.NewDecoder(rr.Body).Decode(&body); err != nil {
+		t.Fatalf("decode error response: %v", err)
+	}
+	if body.Error != "the server encountered a problem" {
+		t.Errorf("error response = %q, want generic message", body.Error)
+	}
+
+	entries := logs.FilterMessage("internal server error").All()
+	if len(entries) != 1 {
+		t.Fatalf("got %d internal-error log entries, want 1", len(entries))
+	}
+	fields := entries[0].ContextMap()
+	if fields["error"] != secret {
+		t.Errorf("logged error = %v, want %q", fields["error"], secret)
+	}
+	if id, _ := fields["request_id"].(string); id == "" {
+		t.Error("internal-error log has no request_id")
 	}
 }

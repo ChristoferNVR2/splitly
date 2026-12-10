@@ -17,13 +17,10 @@ func (app *application) internalServerError(w http.ResponseWriter, r *http.Reque
 	app.writeErrorResponse(w, r, http.StatusInternalServerError, "the server encountered a problem")
 }
 
-func (app *application) badRequestResponse(w http.ResponseWriter, r *http.Request, err error) {
-	app.logger.Warnw("bad request error",
-		"request_id", middleware.GetReqID(r.Context()),
-		"method", r.Method,
-		"path", r.URL.Path,
-		"error", err,
-	)
+func (app *application) notFoundResponse(w http.ResponseWriter, r *http.Request) {
+	app.writeErrorResponse(w, r, http.StatusNotFound, "resource not found")
+}
 
-	app.writeErrorResponse(w, r, http.StatusBadRequest, err.Error())
+func (app *application) methodNotAllowedResponse(w http.ResponseWriter, r *http.Request) {
+	app.writeErrorResponse(w, r, http.StatusMethodNotAllowed, "method not allowed")
 }
