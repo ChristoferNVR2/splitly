@@ -50,3 +50,14 @@ func allowedMethods(r *http.Request) []string {
 	}
 	return allowed
 }
+
+func (app *application) serviceUnavailableResponse(w http.ResponseWriter, r *http.Request, err error) {
+	app.logger.Errorw("service unavailable",
+		"request_id", middleware.GetReqID(r.Context()),
+		"method", r.Method,
+		"path", r.URL.Path,
+		"error", err,
+	)
+
+	app.writeErrorResponse(w, r, http.StatusServiceUnavailable, "the server is currently unable to handle the request")
+}

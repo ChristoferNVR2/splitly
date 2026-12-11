@@ -13,7 +13,10 @@ import (
 
 func newObservedApp() (*application, *observer.ObservedLogs) {
 	core, logs := observer.New(zap.InfoLevel)
-	return &application{logger: zap.New(core).Sugar()}, logs
+	return &application{
+		logger: zap.New(core).Sugar(),
+		db:     &fakePinger{},
+	}, logs
 }
 
 func TestRequestLoggerRoutedRequests(t *testing.T) {

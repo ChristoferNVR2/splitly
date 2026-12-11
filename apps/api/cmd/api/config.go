@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/url"
 	"strconv"
+	"time"
 
 	"github.com/ChristoferNVR2/splitly/apps/api/internal/env"
 )
@@ -18,8 +19,11 @@ type config struct {
 }
 
 type dbConfig struct {
-	url string
+	url         string
+	pingTimeout time.Duration
 }
+
+const defaultDBPingTimeout = 2 * time.Second
 
 func loadConfig() (config, error) {
 	var errs []error
@@ -50,7 +54,8 @@ func loadConfig() (config, error) {
 		env:     envName,
 		version: version,
 		db: dbConfig{
-			url: dbURL,
+			url:         dbURL,
+			pingTimeout: defaultDBPingTimeout,
 		},
 	}
 

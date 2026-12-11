@@ -17,7 +17,10 @@ func TestLoadConfig(t *testing.T) {
 			addr:    ":8080",
 			env:     "development",
 			version: version,
-			db:      dbConfig{url: dbURL},
+			db: dbConfig{
+				url:         dbURL,
+				pingTimeout: defaultDBPingTimeout,
+			},
 		}
 	}
 

@@ -18,6 +18,7 @@ import (
 type application struct {
 	config config
 	logger *zap.SugaredLogger
+	db     dbPinger
 }
 
 const (
