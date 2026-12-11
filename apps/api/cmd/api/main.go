@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -11,6 +13,8 @@ import (
 )
 
 var version = "0.0.1"
+
+const startupPingTimeout = 5 * time.Second
 
 func main() {
 	cfg, err := loadConfig()
@@ -32,14 +36,21 @@ func main() {
 }
 
 func run(cfg config, logger *zap.SugaredLogger) error {
-	pool, err := pgxpool.New(context.Background(), cfg.db.url)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	context.AfterFunc(ctx, stop)
+
+	pool, err := pgxpool.New(ctx, cfg.db.url)
 	if err != nil {
 		return fmt.Errorf("init database pool: %w", err)
 	}
 	defer pool.Close()
 
-	if err := pingDB(pool); err != nil {
-		return fmt.Errorf("cannot reach database: %w", err)
+	pingCtx, pingCancel := context.WithTimeout(ctx, startupPingTimeout)
+	pingErr := pool.Ping(pingCtx)
+	pingCancel()
+	if pingErr != nil {
+		return fmt.Errorf("cannot reach database: %w", pingErr)
 	}
 
 	app := &application{
@@ -48,12 +59,5 @@ func run(cfg config, logger *zap.SugaredLogger) error {
 		db:     pool,
 	}
 
-	return app.run(app.mount())
-}
-
-func pingDB(db dbPinger) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	return db.Ping(ctx)
+	return app.run(ctx, app.mount())
 }
