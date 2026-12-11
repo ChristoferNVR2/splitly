@@ -5,9 +5,6 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"os"
-	"os/signal"
-	"syscall"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -18,6 +15,7 @@ import (
 type application struct {
 	config config
 	logger *zap.SugaredLogger
+	db     dbPinger
 }
 
 const (
@@ -46,7 +44,7 @@ func (app *application) mount() *chi.Mux {
 	return r
 }
 
-func (app *application) run(mux http.Handler) error {
+func (app *application) run(ctx context.Context, mux http.Handler) error {
 	srv := &http.Server{
 		Addr:         app.config.addr,
 		Handler:      mux,
@@ -54,9 +52,6 @@ func (app *application) run(mux http.Handler) error {
 		ReadTimeout:  readTimeout,
 		IdleTimeout:  idleTimeout,
 	}
-
-	signalCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	listener, err := net.Listen("tcp", srv.Addr)
 	if err != nil {
@@ -77,9 +72,8 @@ func (app *application) run(mux http.Handler) error {
 			return err
 		}
 		return nil
-	case <-signalCtx.Done():
+	case <-ctx.Done():
 		app.logger.Infow("shutdown requested")
-		stop()
 	}
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)

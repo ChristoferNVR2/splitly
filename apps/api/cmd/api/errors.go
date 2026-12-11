@@ -9,13 +9,7 @@ import (
 )
 
 func (app *application) internalServerError(w http.ResponseWriter, r *http.Request, err error) {
-	app.logger.Errorw("internal server error",
-		"request_id", middleware.GetReqID(r.Context()),
-		"method", r.Method,
-		"path", r.URL.Path,
-		"error", err,
-	)
-
+	app.logRequestError(r, "internal server error", err)
 	app.writeErrorResponse(w, r, http.StatusInternalServerError, "the server encountered a problem")
 }
 
@@ -49,4 +43,18 @@ func allowedMethods(r *http.Request) []string {
 		}
 	}
 	return allowed
+}
+
+func (app *application) serviceUnavailableResponse(w http.ResponseWriter, r *http.Request, err error) {
+	app.logRequestError(r, "service unavailable", err)
+	app.writeErrorResponse(w, r, http.StatusServiceUnavailable, "the server is currently unable to handle the request")
+}
+
+func (app *application) logRequestError(r *http.Request, msg string, err error) {
+	app.logger.Errorw(msg,
+		"request_id", middleware.GetReqID(r.Context()),
+		"method", r.Method,
+		"path", r.URL.Path,
+		"error", err,
+	)
 }
