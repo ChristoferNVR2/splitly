@@ -1,7 +1,8 @@
+x-db-url: &db-url "postgres://admin:${POSTGRES_PASSWORD}@db:5432/splitly?sslmode=disable"
+
 services:
   db:
     image: postgres:17
-    container_name: splitly-db
     environment:
       POSTGRES_DB: splitly
       POSTGRES_USER: admin
@@ -10,6 +11,47 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-h", "127.0.0.1", "-U", "admin", "-d", "splitly" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  migrate:
+    build:
+      context: ./apps/api
+      target: migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: *db-url
+      GOOSE_MIGRATION_DIR: /app/migrations
+    command: [ "up" ]
+    restart: "no"
+
+  api:
+    build:
+      context: ./apps/api
+      target: api
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      ADDR: ":8080"
+      ENV: ${ENV:-development}
+      DB_URL: *db-url
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/v1/health" ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    stop_grace_period: 35s
 
 volumes:
   db-data:
