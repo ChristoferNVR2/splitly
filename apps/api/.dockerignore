@@ -1,0 +1,9 @@
+tmp/
+.air.toml
+.env
+.env.*
+.envrc
+.envrc.*
+*.log
+*.test
+coverage.out
