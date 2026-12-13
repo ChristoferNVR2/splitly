@@ -29,7 +29,7 @@ FROM base AS migrate
 
 COPY --from=builder /goose /usr/local/bin/goose
 
-COPY migrations/ ./migrations/
+COPY migrations/*.sql ./migrations/
 
 ENTRYPOINT ["goose"]
 
