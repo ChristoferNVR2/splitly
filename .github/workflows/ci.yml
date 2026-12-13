@@ -12,6 +12,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: integration_test
     defaults:
       run:
         working-directory: apps/api
@@ -33,7 +35,7 @@ jobs:
           fi
 
       - name: Vet
-        run: go vet ./...
+        run: go vet -tags=integration ./...
 
       - name: Tidy
         run: |
@@ -42,3 +44,30 @@ jobs:
 
       - name: Test
         run: go test -race ./...
+
+      - name: Start PostgreSQL
+        working-directory: .
+        run: docker compose up -d db
+
+      - name: Wait for PostgreSQL
+        working-directory: .
+        run: |
+          for i in {1..30}; do
+            if docker compose exec -T db pg_isready -h 127.0.0.1 -U admin -d postgres; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "PostgreSQL failed to become ready"
+          docker compose logs db
+          exit 1
+
+      - name: Integration tests
+        env:
+          DB_URL: postgres://admin:integration_test@127.0.0.1:5432/splitly?sslmode=disable
+        run: make test-integration
+
+      - name: Stop PostgreSQL
+        if: always()
+        working-directory: .
+        run: docker compose down -v
