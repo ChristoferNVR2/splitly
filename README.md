@@ -39,10 +39,26 @@ Keep values in `.env` simple: no spaces, quotes, `$` or `#`.
 
 ## Run it
 
-Start Postgres from the repo root:
+There are two ways to run Splitly. Both need the `.env` file from [Configuration](#configuration).
+
+### Whole stack with Docker Compose
+
+From the repo root:
 
 ```sh
-docker compose up -d
+docker compose up --build
+```
+
+This starts PostgreSQL, applies the migrations once the database is healthy, and then starts the API on `localhost:8080`. The API container gets its `DB_URL` from `compose.yaml` (host `db`), so the `localhost` value in `.env` is ignored. `ENV` is read from `.env`, while `ADDR` is fixed at `:8080` inside the container.
+
+To start from an empty database, run `docker compose down -v` first.
+
+### Database only, API with Go
+
+Start only Postgres from the repo root:
+
+```sh
+docker compose up -d db
 ```
 
 Then run the API with Go (the variables from [Configuration](#configuration) must be set):
@@ -59,7 +75,9 @@ cd apps/api
 air
 ```
 
-The API listens on `ADDR` (`:8080` by default) and so far only serves a health check:
+Apply the migrations yourself in this mode, see [Migrations](#migrations). Don't run both ways at once: they use the same ports.
+
+With either way, the API listens on `ADDR` (`:8080` by default) and so far only serves a health check:
 
 ```sh
 curl localhost:8080/v1/health
@@ -68,7 +86,7 @@ curl localhost:8080/v1/health
 
 ## Migrations
 
-The schema lives in `apps/api/migrations/` and is applied with [goose](https://github.com/pressly/goose), run through `go tool` so nothing needs installing. The Makefile reads `DB_URL` from the repo-level `.env`. With Postgres running (see above), from `apps/api`:
+The schema lives in `apps/api/migrations/` and is applied with [goose](https://github.com/pressly/goose), run through `go tool` so nothing needs installing. The Makefile reads `DB_URL` from the repo-level `.env`. With Postgres running (see above), from `apps/api` (the Compose stack already does this for you):
 
 ```sh
 make migrate-up                  # apply all pending migrations
