@@ -17,5 +17,19 @@ services:
       retries: 5
       start_period: 10s
 
+  migrate:
+    build:
+      context: ./apps/api
+      target: migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://admin:${POSTGRES_PASSWORD}@db:5432/splitly?sslmode=disable
+      GOOSE_MIGRATION_DIR: /app/migrations
+      command: "up"
+      restart: "no"
+
 volumes:
   db-data:
