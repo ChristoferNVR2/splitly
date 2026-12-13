@@ -66,6 +66,21 @@ curl localhost:8080/v1/health
 # {"data":{"status":"ok","env":"development","version":"0.0.1"}}
 ```
 
+## Migrations
+
+The schema lives in `apps/api/migrations/` and is applied with [goose](https://github.com/pressly/goose), run through `go tool` so nothing needs installing. The Makefile reads `DB_URL` from the repo-level `.env`. With Postgres running (see above), from `apps/api`:
+
+```sh
+make migrate-up                  # apply all pending migrations
+make migrate-down                # roll back the most recent migration
+make migrate-status              # show applied and pending migrations
+make migrate-create name=add_foo # create a new migration file
+```
+
+To rebuild an empty database, run `make migrate-down` and `make migrate-up` again. See [docs/DATABASE.md](docs/DATABASE.md) for the schema.
+
+Integration tests apply and roll back the migrations and check the constraints against a real Postgres. Run `make test-integration` from `apps/api`. CI runs it too.
+
 ## Checks
 
 CI runs these on every pull request to `dev`, `test` and `prod`, and on every push to them. Run the same checks locally from `apps/api`:

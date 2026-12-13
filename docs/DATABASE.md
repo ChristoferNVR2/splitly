@@ -2,7 +2,7 @@
 
 PostgreSQL. Plain SQL via pgx first; sqlc later. Six tables. IDs are `BIGINT GENERATED ALWAYS AS IDENTITY`. Money is `BIGINT` minor units.
 
-**Source of truth:** the migration files (path to be filled in once the repo layout is final). If this doc and the migrations disagree, the migrations win; update this doc.
+**Source of truth:** the migration files in [`apps/api/migrations/`](../apps/api/migrations/), applied with [goose](https://github.com/pressly/goose). The initial schema is `00001_initial_schema.sql`. If this doc and the migrations disagree, the migrations win; update this doc.
 
 ## Tables (summary)
 
