@@ -57,10 +57,10 @@ func seedFixtures(t *testing.T, db *sql.DB) fixtures {
 	t.Helper()
 
 	const insertUser = `
-        INSERT INTO users (name, email, password_hash)
-        VALUES ($1, $2, $3)
-        RETURNING id
-    `
+	    INSERT INTO users (name, email, password_hash)
+		VALUES ($1, $2, $3)
+		RETURNING id
+	`
 
 	alice := insertID(t, db, insertUser,
 		"Alice", "alice@example.com", []byte("hash"))
@@ -139,23 +139,23 @@ func assertFKViolation(t *testing.T, err error, constraint string) {
 }
 
 const insertSplit = `
-    INSERT INTO splits (
-        group_id,
-        expense_id,
-        group_member_id,
-        amount
-    )
-    VALUES ($1, $2, $3, 1500)
+	INSERT INTO splits (
+		group_id,
+		expense_id,
+		group_member_id,
+		amount
+	)
+	VALUES ($1, $2, $3, 1500)
 `
 
 const insertSettlement = `
-    INSERT INTO settlements (
-        group_id,
-        from_member_id,
-        to_member_id,
-        amount
-    )
-    VALUES ($1, $2, $3, 500)
+	INSERT INTO settlements (
+		group_id,
+		from_member_id,
+		to_member_id,
+		amount
+	)
+	VALUES ($1, $2, $3, 500)
 `
 
 func TestCrossGroupReferences(t *testing.T) {
@@ -171,15 +171,15 @@ func TestCrossGroupReferences(t *testing.T) {
 		{
 			name: "expense payer belongs to another group",
 			query: `
-                INSERT INTO expenses (
-                    group_id,
-                    paid_by_member_id,
-                    description,
-                    amount,
-                    category
-                )
-                VALUES ($1, $2, 'Dinner', 3000, 'food')
-            `,
+				INSERT INTO expenses (
+					group_id,
+					paid_by_member_id,
+					description,
+					amount,
+					category
+				)
+				VALUES ($1, $2, 'Dinner', 3000, 'food')
+			`,
 			args:       []any{f.groupA, f.chrisB},
 			constraint: "expense_payer_same_group",
 		},
@@ -229,12 +229,12 @@ func TestReferencedRowsCannotBeDeleted(t *testing.T) {
 	_, err := db.ExecContext(
 		t.Context(),
 		`INSERT INTO splits (
-            group_id,
-            expense_id,
-            group_member_id,
-            amount
-        )
-        VALUES ($1, $2, $3, 1000)`,
+			group_id,
+			expense_id,
+			group_member_id,
+			amount
+		)
+		VALUES ($1, $2, $3, 1000)`,
 		f.groupA,
 		f.expenseA,
 		f.bobA,

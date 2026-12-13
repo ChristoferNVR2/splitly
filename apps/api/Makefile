@@ -4,16 +4,17 @@ export
 
 GOOSE = GOOSE_DRIVER=postgres GOOSE_DBSTRING="$(DB_URL)" GOOSE_MIGRATION_DIR=migrations go tool goose
 
-.PHONY: run seed test-unit test-integration migrate-up migrate-down migrate-status migrate-create check-env
+.PHONY: run test-unit test-integration migrate-up migrate-down migrate-status migrate-create check-env
 
 run: check-env            ## Start the API (loads ../../.env)
 	@go run ./cmd/api
 
 test-unit:                ## Unit tests (no Docker needed)
-	@go test ./...
+	@go test -race ./...
 
 test-integration: check-env ## Integration tests against real PostgreSQL
 	@go test -race -tags=integration -count=1 -v ./migrations
+
 check-env:
 	@test -n "$(DB_URL)" || (echo "DB_URL is required, see .env.example" && exit 1)
 

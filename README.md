@@ -88,9 +88,10 @@ CI runs these on every pull request to `dev`, `test` and `prod`, and on every pu
 ```sh
 cd apps/api
 test -z "$(gofmt -l .)"   # formatting: prints nothing when clean
-go vet ./...
+go vet -tags=integration ./...   # also vets the integration tests
 go mod tidy && git diff --exit-code go.mod go.sum   # go.mod and go.sum are tidy
 go test -race ./...
+make test-integration     # needs Postgres and DB_URL, see Migrations
 ```
 
 ## Branching

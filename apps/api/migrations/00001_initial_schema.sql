@@ -11,7 +11,7 @@ CREATE TABLE groups
 (
     id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name       VARCHAR(255) NOT NULL,
-    currency   VARCHAR(10)  NOT NULL,
+    currency   VARCHAR(3)   NOT NULL,
     created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     created_by BIGINT       NOT NULL REFERENCES users (id) ON DELETE NO ACTION,
     CONSTRAINT currency_format CHECK (currency ~ '^[A-Z]{3}$')
