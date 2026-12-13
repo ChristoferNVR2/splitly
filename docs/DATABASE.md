@@ -11,7 +11,7 @@ PostgreSQL. Plain SQL via pgx first; sqlc later. Six tables. IDs are `BIGINT GEN
 | `users` | `name`, `email` (unique), `password_hash` BYTEA |
 | `groups` | `name`, `currency` (`^[A-Z]{3}$` check), `created_at`, `created_by` → users. No `description` column. |
 | `group_members` | `group_id`, `user_id`, `role` (`member`/`admin`), `joined_at`, `status` (`active`/`inactive`, default `active`). `UNIQUE(group_id, user_id)`, `UNIQUE(id, group_id)` |
-| `expenses` | `group_id`, `paid_by_member_id`, `description`, `amount > 0`, `created_at`, `category` (free text, max 50). `UNIQUE(id, group_id)`. No separate expense date, no void/deleted flag. |
+| `expenses` | `group_id`, `paid_by_member_id`, `description`, `amount > 0`, `created_at`, `category` (free text, max 50, `NOT NULL`, default `'other'`). `UNIQUE(id, group_id)`. No separate expense date, no void/deleted flag. |
 | `splits` | `expense_id`, `group_member_id`, `group_id`, `amount > 0`. `UNIQUE(expense_id, group_member_id)` |
 | `settlements` | `group_id`, `from_member_id`, `to_member_id`, `amount > 0`, `status` (`pending`/`confirmed`/`canceled`, default `pending`), `created_at`, `confirmed_at` |
 

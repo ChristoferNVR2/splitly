@@ -42,7 +42,7 @@ CREATE TABLE expenses
     description       TEXT        NOT NULL,
     amount            BIGINT      NOT NULL CHECK (amount > 0),
     created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    category          VARCHAR(50) NOT NULL,
+    category          VARCHAR(50) NOT NULL DEFAULT 'other',
     CONSTRAINT unique_expense_id_group_id UNIQUE (id, group_id),
     CONSTRAINT expense_payer_same_group
         FOREIGN KEY (paid_by_member_id, group_id)

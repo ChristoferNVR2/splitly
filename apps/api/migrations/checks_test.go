@@ -259,3 +259,35 @@ func TestUniqueConstraints(t *testing.T) {
 		})
 	}
 }
+
+func TestExpenseCategoryDefaultsToOther(t *testing.T) {
+	db := newMigratedTestDB(t)
+	f := seedFixtures(t, db)
+
+	id := insertID(
+		t,
+		db,
+		`
+			INSERT INTO expenses (group_id, paid_by_member_id, description, amount)
+			VALUES ($1, $2, 'Taxi', 800)
+			RETURNING id
+		`,
+		f.groupA,
+		f.aliceA,
+	)
+
+	var category string
+
+	err := db.QueryRowContext(
+		t.Context(),
+		"SELECT category FROM expenses WHERE id = $1",
+		id,
+	).Scan(&category)
+	if err != nil {
+		t.Fatalf("reading category: %v", err)
+	}
+
+	if category != "other" {
+		t.Errorf("category = %q, want %q", category, "other")
+	}
+}
