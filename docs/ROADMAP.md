@@ -23,7 +23,7 @@ Each milestone should leave the project working.
 
 | # | Milestone | Content |
 | --- | --- | --- |
-| 0 | Domain definition | Financial model on paper: expense, splits, balances, settlements, edit/delete behavior |
+| 0 | Domain definition | **Done.** Financial model on paper: expense, splits, balances, settlements, edit/delete behavior |
 | 1 | Foundation | **Done.** Setup, config, DB, migrations, health check, logging, error handling, Docker Compose |
 | 2 | Users and auth | **Current.** Register, login, hashing, JWT middleware |
 | 3 | Groups and membership | CRUD, members, authorization, roles |
@@ -37,9 +37,9 @@ Financial logic comes first; infrastructure is introduced only when it solves an
 
 ## Current progress
 
-Done: scope, domain model, business rules, initial schema, initial query-driven indexes. Milestone 1 (foundation): health check, configuration, logging, error responses, PostgreSQL connection, initial migration, Docker Compose, CI on every pull request, branch protection.
+Done: Milestone 0 (the theoretical model is in [DOMAIN.md](DOMAIN.md)) and Milestone 1 (health check, configuration, logging, error responses, PostgreSQL connection, initial migration, Docker Compose, CI on every pull request, branch protection).
 In progress: Milestone 2 (users and auth).
-Still open from the domain work: the questions in [DECISIONS.md](DECISIONS.md) (Open), including index validation (O13). Each is settled in the milestone that needs it, for example O14 (password hashing) in Milestone 2.
+The questions still open in [DECISIONS.md](DECISIONS.md) are implementation decisions, not gaps in the model. Each is settled, and recorded as an ADR, in the milestone that implements it.
 
 ## Definition of done (MVP)
 
@@ -56,8 +56,8 @@ Still open from the domain work: the questions in [DECISIONS.md](DECISIONS.md) (
 - [ ] Financial calculations have comprehensive tests
 - [ ] Transactions protect atomic operations
 - [ ] API documentation exists
-- [ ] Runs via Docker Compose
-- [ ] CI runs tests automatically
+- [x] Runs via Docker Compose
+- [x] CI runs tests automatically
 
 ## Process
 

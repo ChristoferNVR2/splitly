@@ -2,7 +2,7 @@
 
 Legend: **Decided** means agreed. **Open** means not decided; don't decide it implicitly in code, raise it. Later decisions supersede earlier ones.
 
-Going forward, decided items live as ADRs in [adr/](adr/); the table below is a summary of what was agreed before ADRs were set up (D1, D3, D4, D6, D7, D8, D9, D10, D12, D13, D14, D15, D16, D21 already have ADRs 0001-0007). Open items stay here until decided.
+Going forward, decided items live as ADRs in [adr/](adr/); the table below is a summary of what was agreed before ADRs were set up (D1, D3, D4, D6, D7, D8, D9, D10, D12, D13, D14, D15, D16, D21 already have ADRs 0001-0007; later ADRs are not listed here). Open items stay here until decided.
 
 ## Decided
 
