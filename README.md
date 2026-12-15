@@ -81,7 +81,7 @@ With either way, the API listens on `ADDR` (`:8080` by default) and so far only 
 
 ```sh
 curl localhost:8080/v1/health
-# {"data":{"status":"ok","env":"development","version":"0.0.1"}}
+# {"data":{"status":"ok","env":"development","version":"0.1.0"}}
 ```
 
 ## Migrations

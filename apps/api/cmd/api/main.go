@@ -12,7 +12,7 @@ import (
 	"go.uber.org/zap"
 )
 
-var version = "0.0.1"
+var version = "0.1.0"
 
 const startupPingTimeout = 5 * time.Second
 
