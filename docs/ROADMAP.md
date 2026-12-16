@@ -23,9 +23,9 @@ Each milestone should leave the project working.
 
 | # | Milestone | Content |
 | --- | --- | --- |
-| 0 | Domain definition | **Current.** Financial model on paper: expense, splits, balances, settlements, edit/delete behavior |
-| 1 | Foundation | Setup, config, DB, migrations, health check, logging, error handling, Docker Compose |
-| 2 | Users and auth | Register, login, hashing, JWT middleware |
+| 0 | Domain definition | **Done.** Financial model on paper: expense, splits, balances, settlements, edit/delete behavior |
+| 1 | Foundation | **Done.** Setup, config, DB, migrations, health check, logging, error handling, Docker Compose |
+| 2 | Users and auth | **Current.** Register, login, hashing, JWT middleware |
 | 3 | Groups and membership | CRUD, members, authorization, roles |
 | 4 | Expense engine | Create/edit/delete, equal and custom splits, validation, categories |
 | 5 | Balance engine | Derived balances, rounding, edge cases |
@@ -37,9 +37,9 @@ Financial logic comes first; infrastructure is introduced only when it solves an
 
 ## Current progress
 
-Done: scope, domain model, business rules, initial schema, initial query-driven indexes.
-In progress: balance-query indexes and the combined balance query.
-Next: finish balance design, concurrency strategy, then API design, then implementation.
+Done: Milestone 0 (the theoretical model is in [DOMAIN.md](DOMAIN.md)) and Milestone 1 (health check, configuration, logging, error responses, PostgreSQL connection, initial migration, Docker Compose, CI on every pull request, branch protection).
+In progress: Milestone 2 (users and auth).
+The questions still open in [DECISIONS.md](DECISIONS.md) are implementation decisions, not gaps in the model. Each is settled, and recorded as an ADR, in the milestone that implements it.
 
 ## Definition of done (MVP)
 
@@ -56,8 +56,8 @@ Next: finish balance design, concurrency strategy, then API design, then impleme
 - [ ] Financial calculations have comprehensive tests
 - [ ] Transactions protect atomic operations
 - [ ] API documentation exists
-- [ ] Runs via Docker Compose
-- [ ] CI runs tests automatically
+- [x] Runs via Docker Compose
+- [x] CI runs tests automatically
 
 ## Process
 
