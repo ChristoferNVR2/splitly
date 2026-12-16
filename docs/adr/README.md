@@ -15,3 +15,5 @@ Open questions that are not yet decided live in [../DECISIONS.md](../DECISIONS.m
 | 0007 | Payer and participants are independent roles |
 | 0008 | Protect shared branches with rulesets |
 | 0009 | Version the API by milestone |
+| 0010 | Authentication with bcrypt and a single JWT |
+| 0011 | Joining groups, currencies and the expense date |

@@ -2,7 +2,7 @@
 
 Legend: **Decided** means agreed. **Open** means not decided; don't decide it implicitly in code, raise it. Later decisions supersede earlier ones.
 
-Going forward, decided items live as ADRs in [adr/](adr/); the table below is a summary of what was agreed before ADRs were set up (D1, D3, D4, D6, D7, D8, D9, D10, D12, D13, D14, D15, D16, D21 already have ADRs 0001-0007; later ADRs are not listed here). Open items stay here until decided.
+Going forward, decided items live as ADRs in [adr/](adr/); the table below is a summary of what was agreed before ADRs were set up (D1, D3, D4, D6, D7, D8, D9, D10, D12, D13, D14, D15, D16, D21 already have ADRs 0001-0007; ADRs 0009 onward are not listed here). Open items stay here until decided.
 
 ## Decided
 
@@ -41,15 +41,9 @@ Going forward, decided items live as ADRs in [adr/](adr/); the table below is a 
 | O2 | Who can confirm a settlement: receiver only, sender only, or either | |
 | O3 | Admin powers: remove members, change roles, archive groups, and under what conditions | Archiving was suggested early on, but the schema has no archive column |
 | O4 | Expense deletion: hard delete or void/reversal | The schema has no void/deleted column, so today only hard delete is possible; voiding needs a schema change. Hard delete conflicts with the "preserve history" principle; the initial design assumed delete. Also decide how edits/deletes affect balances already settled |
-| O5 | Validate currency against an ISO 4217 list? | The DB check is format only |
 | O6 | Locking strategy for leaving a group and confirming settlements | Leaving needs a consistent view of all balances |
 | O7 | Equal-split remainder ordering (e.g. by member id, who gets extra cents) | Must be deterministic; example uses first participant |
 | O8 | Is suggested-settlement generation (debt simplification) in the MVP? | The initial design says yes; the later MVP list says only "settlement creation, confirmation, history" |
 | O9 | Settlement validation: against net balance or against specific person-to-person debt | Net balance is the current recommendation |
 | O10 | Idempotency for creating settlements/expenses ("not recorded twice") | Mechanism undecided |
 | O11 | Can a `pending` settlement be created for more than the sender's outstanding debt? | Depends on O9 |
-| O12 | Group `description` field: in the API example but not in the schema | |
-| O13 | Validate balance-query indexes with `EXPLAIN (ANALYZE, BUFFERS)` on representative data | Indexes are created in the schema; only validation remains |
-| O14 | Password hashing: bcrypt or Argon2id | Schema uses BYTEA (bcrypt noted) |
-| O16 | Expense date: `expenses` only has `created_at`, so no backdating, and the date filter would use `created_at`. Add an `expense_date` column? | Schema gap |
-| O15 | Joining a group: only adding by admin? How are users identified (email)? | Email invitations are out of scope |
